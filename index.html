@@ -92,20 +92,16 @@
           <p>Оставьте контакты — наш специалист свяжется с вами, ответит на вопросы и поможет подобрать удобное время для консультации.</p>
           <div class="contact-note"><span class="note-dot"></span> Персональная консультация по вашему запросу</div>
         </div>
-        <form class="contact-form" id="contact-form">
-        <label for="name">Ваше имя</label>
-        <input id="name" name="name" type="text" placeholder="Как к вам обращаться?" autocomplete="name" required>
-        
-        <label for="phone">Номер телефона</label>
-        <input id="phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
-        
-        <label for="email">Электронная почта <span>(необязательно)</span></label>
-        <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email">
-        
-        <label class="consent"><input type="checkbox" required> <span>Я согласен(на) на обработку персональных данных</span></label>
-        
-        <button class="button button-dark" type="submit" id="submit-btn">Отправить заявку <span>↗</span></button>
-        <p class="form-disclaimer">Нажимая кнопку, вы соглашаетесь с условиями обработки персональных данных.</p>
+        <form id="contact-form" class="contact-form">
+          <label for="name">Ваше имя</label>
+          <input id="name" name="name" type="text" placeholder="Как к вам обращаться?" autocomplete="name" required>
+          <label for="phone">Номер телефона</label>
+          <input id="phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
+          <label for="email">Электронная почта <span>(необязательно)</span></label>
+          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email">
+          <label class="consent"><input type="checkbox" required> <span>Я согласен(на) на обработку персональных данных</span></label>
+          <button class="button button-dark" type="submit">Отправить заявку <span>↗</span></button>
+          <p class="form-disclaimer">Нажимая кнопку, вы соглашаетесь с условиями обработки персональных данных.</p>
         </form>
       </div>
     </section>
@@ -117,27 +113,44 @@
     <a href="#top">Наверх ↑</a>
   </footer>
   
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" crossorigin="anonymous"></script>
-  <script>  
-    emailjs.init('5nczqNdqjQjKfY9Hx');
-        
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      emailjs.init('5nczqNdqjQjKfY9Hx');
+
       const form = document.getElementById('contact-form');
+      const submitButton = form.querySelector('button[type="submit"]');
 
-      form.addEventListener('submit', function(event) {
-          event.preventDefault();
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
 
-          emailjs.sendForm('service_1nizkv7', 'template_nuu386c', this)
-              .then(function(response) {
-                  console.log('SUCCESS!', response.status, response.text);
+        // Блокируем кнопку, чтобы не отправить форму дважды
+        submitButton.disabled = true;
+        const originalText = submitButton.innerHTML;
+        submitButton.innerHTML = 'Отправка…';
 
-                  document.getElementById('success-modal').style.display = 'block';
-
-                  form.reset();
-              }, function(error) {
-                  console.log('FAILED...', error);
-                  alert('Ошибка отправки. Пожалуйста, попробуйте позже.');
-              });
+        emailjs.sendForm(
+          'service_1nizkv7',    // Service ID
+          'template_nuu386c',   // Template ID
+          form
+        )
+          .then(function (response) {
+            console.log('SUCCESS!', response.status, response.text);
+            alert('Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в ближайшее время.');
+            form.reset();
+          })
+          .catch(function (error) {
+            console.error('FAILED...', error);
+            alert('Не удалось отправить заявку. Пожалуйста, попробуйте позже или позвоните нам.');
+          })
+          .finally(function () {
+            // Возвращаем кнопку в исходное состояние
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+          });
       });
+    });
   </script>
 </body>
 </html>
+
